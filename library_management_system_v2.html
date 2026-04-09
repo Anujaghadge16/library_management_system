@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,'Segoe UI',sans-serif);background:var(--color-background-tertiary,#f5f5f5);color:var(--color-text-primary,#1a1a1a);font-size:14px}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+/* topbar */
+.topbar{background:var(--color-background-primary,#fff);border-bottom:0.5px solid var(--color-border-tertiary,#e0e0e0);padding:0 20px;display:flex;align-items:center;gap:8px;height:48px;flex-shrink:0}
+.logo{font-size:14px;font-weight:500;letter-spacing:-0.2px;flex:1}.logo span{color:#185FA5}
+.topbtn{background:none;border:0.5px solid var(--color-border-secondary,#ccc);padding:4px 10px;border-radius:5px;cursor:pointer;font-size:12px;color:var(--color-text-secondary,#666);font-family:inherit}
+.topbtn:hover{background:var(--color-background-secondary,#f0f0f0)}
+.topbtn.primary{background:#185FA5;color:#fff;border-color:#185FA5}
+.topbtn.primary:hover{background:#0c447c}
+.topbtn.danger{color:#a32d2d;border-color:#f09595}
+.topbtn.danger:hover{background:var(--color-background-danger,#fcebeb)}
+/* sidenav */
+.layout{display:flex;flex:1;overflow:hidden}
+.sidenav{width:170px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);padding:12px 8px;flex-shrink:0;display:flex;flex-direction:column;gap:2px}
+.sidenav .section{font-size:10px;color:var(--color-text-secondary);letter-spacing:0.5px;text-transform:uppercase;padding:6px 8px 4px;font-weight:500}
+.sidenav button{display:block;width:100%;text-align:left;background:none;border:none;padding:7px 10px;border-radius:5px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);font-family:inherit}
+.sidenav button:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.sidenav button.active{background:var(--color-background-info,#e6f1fb);color:#185FA5;font-weight:500}
+.sidenav button.sub{padding-left:20px;font-size:11px}
+/* main */
+.main{flex:1;padding:20px 24px;overflow-y:auto}
+.page-title{font-size:17px;font-weight:500;margin-bottom:16px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+/* forms */
+label{display:block;font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;font-weight:500;letter-spacing:0.2px}
+input[type=text],input[type=password],input[type=date],input[type=number],select,textarea{width:100%;padding:7px 9px;border:0.5px solid var(--color-border-secondary,#ccc);border-radius:5px;font-size:13px;font-family:inherit;background:var(--color-background-primary);color:var(--color-text-primary);outline:none;transition:border-color .12s}
+input:focus,select:focus,textarea:focus{border-color:#185FA5;box-shadow:0 0 0 2px rgba(24,95,165,.1)}
+input[readonly],input:disabled{background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:not-allowed}
+.fg{margin-bottom:12px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+/* buttons */
+.btn{padding:7px 16px;border-radius:5px;font-size:12px;font-family:inherit;cursor:pointer;border:0.5px solid;font-weight:500;transition:all .1s}
+.btn-p{background:#185FA5;color:#fff;border-color:#185FA5}.btn-p:hover{background:#0c447c}
+.btn-s{background:transparent;color:var(--color-text-primary);border-color:var(--color-border-secondary)}.btn-s:hover{background:var(--color-background-secondary)}
+.btn-d{background:#a32d2d;color:#fff;border-color:#a32d2d}.btn-d:hover{background:#791f1f}
+.btn-row{display:flex;gap:8px;margin-top:14px}
+/* messages */
+.err{background:var(--color-background-danger,#fcebeb);color:#a32d2d;border:0.5px solid #f09595;border-radius:5px;padding:7px 11px;margin-bottom:10px;font-size:12px}
+.suc{background:var(--color-background-success,#eaf3de);color:#3b6d11;border:0.5px solid #97c459;border-radius:5px;padding:7px 11px;margin-bottom:10px;font-size:12px}
+.inf{background:var(--color-background-info,#e6f1fb);color:#185FA5;border:0.5px solid #85b7eb;border-radius:5px;padding:7px 11px;margin-bottom:10px;font-size:12px}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:7px 9px;border-bottom:1px solid var(--color-border-tertiary);font-size:11px;font-weight:500;color:var(--color-text-secondary)}
+td{padding:7px 9px;border-bottom:0.5px solid var(--color-border-tertiary)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+/* radio/check */
+.rg{display:flex;gap:16px;align-items:center;padding:5px 0}
+.rg label,.cg label{display:flex;align-items:center;gap:5px;margin:0;font-size:12px;color:var(--color-text-primary);cursor:pointer;font-weight:400}
+.cg{display:flex;align-items:center;gap:8px}
+/* tags */
+.tag{display:inline-block;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:500}
+.ts{background:var(--color-background-success,#eaf3de);color:#3b6d11}
+.td{background:var(--color-background-danger,#fcebeb);color:#a32d2d}
+.ti{background:var(--color-background-info,#e6f1fb);color:#185FA5}
+.tw{background:var(--color-background-warning,#faeeda);color:#854f0b}
+/* login */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--color-background-tertiary)}
+.login-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:14px;padding:32px 36px;width:100%;max-width:360px}
+/* home */
+.home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.home-tile{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:14px;text-align:center;cursor:pointer;transition:all .1s}
+.home-tile:hover{border-color:#185FA5;background:var(--color-background-info)}
+.home-tile .icon{font-size:22px;margin-bottom:6px}
+.home-tile .label{font-size:12px;font-weight:500}
+.fine-val{font-size:22px;font-weight:500;padding:8px 0}
+/* tabs */
+.tabs{display:flex;gap:2px;margin-bottom:14px;background:var(--color-background-secondary);padding:3px;border-radius:7px;width:fit-content}
+.tab{padding:5px 12px;border-radius:5px;font-size:12px;cursor:pointer;border:none;background:none;font-family:inherit;color:var(--color-text-secondary)}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500}
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.mc{background:var(--color-background-secondary);border-radius:7px;padding:12px 14px}
+.mc .ml{font-size:10px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+.mc .mv{font-size:22px;font-weight:500}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// ===================== DATA =====================
+const DB = {
+  users:[
+    {id:1,name:'Admin User',username:'admin',password:'admin123',active:true,admin:true},
+    {id:2,name:'John Doe',username:'user',password:'user123',active:true,admin:false},
+    {id:3,name:'Priya Sharma',username:'priya',password:'priya123',active:true,admin:false}
+  ],
+  books:[
+    {id:1,type:'book',name:'The Great Gatsby',serialNo:'SC(B)000001',author:'F. Scott Fitzgerald',category:'Fiction',status:'Available',cost:350,procDate:'2022-01-10',copies:3,available:2},
+    {id:2,type:'book',name:'To Kill a Mockingbird',serialNo:'FC(B)000001',author:'Harper Lee',category:'Fiction',status:'Available',cost:280,procDate:'2021-06-15',copies:2,available:1},
+    {id:3,type:'book',name:'1984',serialNo:'SC(B)000002',author:'George Orwell',category:'Science',status:'Available',cost:220,procDate:'2020-11-01',copies:4,available:3},
+    {id:4,type:'movie',name:'Inception',serialNo:'SC(M)000001',author:'Christopher Nolan',category:'Science',status:'Available',cost:150,procDate:'2022-03-20',copies:2,available:2},
+    {id:5,type:'book',name:'Sapiens',serialNo:'PD(B)000001',author:'Yuval Noah Harari',category:'Personal Development',status:'Available',cost:400,procDate:'2023-01-05',copies:3,available:2},
+    {id:6,type:'movie',name:'Interstellar',serialNo:'SC(M)000002',author:'Christopher Nolan',category:'Science',status:'Unavailable',cost:150,procDate:'2022-05-10',copies:1,available:0}
+  ],
+  members:[
+    {id:1,firstName:'Alice',lastName:'Fernandes',contactName:'Alice Fernandes',contactAddress:'12 Marine Lines, Mumbai',aadhar:'1234-5678-9012',contactNo:'9876543210',plan:'1year',startDate:'2024-01-15',endDate:'2025-01-15',status:'Active',finePending:0},
+    {id:2,firstName:'Rahul',lastName:'Mehta',contactName:'Rahul Mehta',contactAddress:'45 Andheri West, Mumbai',aadhar:'2345-6789-0123',contactNo:'9123456780',plan:'6months',startDate:'2024-07-01',endDate:'2025-01-01',status:'Active',finePending:0},
+    {id:3,firstName:'Sneha',lastName:'Patil',contactName:'Sneha Patil',contactAddress:'8 Bandra East, Mumbai',aadhar:'3456-7890-1234',contactNo:'9988776655',plan:'2years',startDate:'2023-06-01',endDate:'2025-06-01',status:'Active',finePending:0}
+  ],
+  transactions:[
+    {id:1,bookId:2,bookName:"To Kill a Mockingbird",author:"Harper Lee",serialNo:'FC(B)000001',memberId:1,memberName:'Alice Fernandes',issueDate:'2025-03-20',returnDate:'2025-04-04',returnedDate:null,fine:0,finePaid:false,status:'issued'},
+    {id:2,bookId:1,bookName:"The Great Gatsby",author:"F. Scott Fitzgerald",serialNo:'SC(B)000001',memberId:2,memberName:'Rahul Mehta',issueDate:'2025-03-10',returnDate:'2025-03-25',returnedDate:'2025-03-24',fine:0,finePaid:false,status:'returned'}
+  ],
+  nextMId:4, nextBId:7, nextTId:3
+};
+
+let S = { user:null, page:'login', subpage:'', pendingReturn:null, selectedBook:null };
+
+function today(){ return new Date().toISOString().split('T')[0]; }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x.toISOString().split('T')[0]; }
+function diffDays(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
+function fmt(d){ if(!d)return '-'; const p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function calcFine(dueDate,actualDate){ const d=diffDays(dueDate,actualDate); return d>0?d*5:0; }
+
+// ===================== RENDER =====================
+function go(page, subpage){ S.page=page; S.subpage=subpage||''; render(); }
+function render(){
+  const r=document.getElementById('root');
+  if(!S.user){ r.innerHTML=loginHTML(); bindLogin(); return; }
+  const isAdmin=S.user.admin;
+  // route
+  const p=S.page;
+  if(p==='logout'){ S.user=null; S.page='login'; render(); return; }
+  if(p==='home'){ r.innerHTML=homeHTML(isAdmin); return; }
+  if(p==='transactions'){ r.innerHTML=appHTML(transHTML(), isAdmin); bindTrans(); return; }
+  if(p==='book-available'){ r.innerHTML=appHTML(baHTML(), isAdmin); bindBA(); return; }
+  if(p==='book-issue'){ r.innerHTML=appHTML(biHTML(), isAdmin); bindBI(); return; }
+  if(p==='return-book'){ r.innerHTML=appHTML(rbHTML(), isAdmin); bindRB(); return; }
+  if(p==='pay-fine'){ r.innerHTML=appHTML(pfHTML(), isAdmin); bindPF(); return; }
+  if(p==='reports'){ r.innerHTML=appHTML(reportsHTML(), isAdmin); return; }
+  if(p==='report-detail'){ r.innerHTML=appHTML(reportDetailHTML(S.subpage), isAdmin); return; }
+  if(p==='maintenance'){ r.innerHTML=appHTML(mainHTML(), isAdmin); return; }
+  if(p==='add-membership'){ r.innerHTML=appHTML(addMemHTML(), isAdmin); bindAddMem(); return; }
+  if(p==='update-membership'){ r.innerHTML=appHTML(updMemHTML(), isAdmin); bindUpdMem(); return; }
+  if(p==='add-book'){ r.innerHTML=appHTML(addBookHTML(), isAdmin); return; }
+  if(p==='update-book'){ r.innerHTML=appHTML(updBookHTML(), isAdmin); bindUpdBook(); return; }
+  if(p==='user-mgmt'){ r.innerHTML=appHTML(userMgmtHTML(), isAdmin); bindUM(); return; }
+  if(p==='confirm'){ r.innerHTML=appHTML(confirmHTML(S.subpage), isAdmin); return; }
+  r.innerHTML=appHTML('<div class="page-title">Dashboard</div>'+dashHTML(), isAdmin);
+}
+
+// ===================== LOGIN =====================
+function loginHTML(){
+  return `<div class="login-wrap"><div class="login-card">
+  <div style="font-size:17px;font-weight:500;margin-bottom:3px"><span style="color:#185FA5">&#9650;</span> LibraryMS</div>
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:22px">Library Management System</div>
+  <div id="lerr"></div>
+  <div class="fg"><label>User ID</label><input id="lu" type="text" placeholder="Username"></div>
+  <div class="fg"><label>Password</label><input id="lp" type="password" placeholder="Password"></div>
+  <div class="rg" style="margin-bottom:14px">
+    <label><input type="radio" name="lrole" value="admin"> Admin Login</label>
+    <label><input type="radio" name="lrole" value="user" checked> User Login</label>
+  </div>
+  <button class="btn btn-p" style="width:100%" onclick="doLogin()">Login</button>
+  <div style="margin-top:10px;font-size:11px;color:var(--color-text-secondary)">Demo: admin/admin123 (Admin) &nbsp;|&nbsp; user/user123 (User)</div>
+  </div></div>`;
+}
+function bindLogin(){ document.getElementById('lp').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); }); }
+function doLogin(){
+  const u=document.getElementById('lu').value.trim(), p=document.getElementById('lp').value;
+  const role=document.querySelector('input[name="lrole"]:checked').value;
+  const isAdmin=role==='admin';
+  const found=DB.users.find(x=>x.username===u&&x.password===p&&x.active&&x.admin===isAdmin);
+  if(!found){ document.getElementById('lerr').innerHTML='<div class="err">Invalid credentials or role. Please try again.</div>'; return; }
+  S.user=found; S.page='home'; render();
+}
+
+// ===================== LAYOUT =====================
+function appHTML(content, isAdmin){
+  const p=S.page, sp=S.subpage;
+  const nav=[
+    {id:'home',label:'Home',icon:'&#8962;'},
+    ...(isAdmin?[{id:'maintenance',label:'Maintenance',icon:'&#9881;'}]:[]),
+    {id:'transactions',label:'Transactions',icon:'&#8646;'},
+    {id:'reports',label:'Reports',icon:'&#128196;'}
+  ];
+  const txPages=['book-available','book-issue','return-book','pay-fine'];
+  const mainPages=['add-membership','update-membership','add-book','update-book','user-mgmt'];
+  const reportPages=['report-detail'];
+  const activePage= txPages.includes(p)?'transactions': mainPages.includes(p)?'maintenance': reportPages.includes(p)?'reports': p;
+  return `<div style="display:flex;flex-direction:column;min-height:100vh">
+  <div class="topbar">
+    <div class="logo"><span style="color:#185FA5">&#9650;</span> LibraryMS</div>
+    <span style="font-size:12px;color:var(--color-text-secondary)">${S.user.name}</span>
+    <span class="tag ${S.user.admin?'ti':'ts'}" style="font-size:10px">${S.user.admin?'Admin':'User'}</span>
+    <button class="topbtn" onclick="go('home')">Home</button>
+    <button class="topbtn danger" onclick="go('logout')">Log Out</button>
+  </div>
+  <div class="layout">
+    <div class="sidenav">
+      ${nav.map(n=>`<button onclick="go('${n.id}')" class="${activePage===n.id?'active':''}">${n.icon} ${n.label}</button>`).join('')}
+      ${activePage==='transactions'?`<div class="section">Transactions</div>
+        <button class="sub ${p==='book-available'?'active':''}" onclick="go('book-available')">Book Available</button>
+        <button class="sub ${p==='book-issue'?'active':''}" onclick="go('book-issue')">Book Issue</button>
+        <button class="sub ${p==='return-book'?'active':''}" onclick="go('return-book')">Return Book</button>
+        <button class="sub ${p==='pay-fine'?'active':''}" onclick="go('pay-fine')">Pay Fine</button>`:''}
+      ${activePage==='maintenance'&&isAdmin?`<div class="section">Maintenance</div>
+        <button class="sub ${p==='add-membership'?'active':''}" onclick="go('add-membership')">Add Membership</button>
+        <button class="sub ${p==='update-membership'?'active':''}" onclick="go('update-membership')">Update Membership</button>
+        <button class="sub ${p==='add-book'?'active':''}" onclick="go('add-book')">Add Book/Movie</button>
+        <button class="sub ${p==='update-book'?'active':''}" onclick="go('update-book')">Update Book/Movie</button>
+        <button class="sub ${p==='user-mgmt'?'active':''}" onclick="go('user-mgmt')">User Management</button>`:''}
+      ${activePage==='reports'?`<div class="section">Reports</div>
+        <button class="sub ${sp==='books'?'active':''}" onclick="go('report-detail','books')">Master: Books</button>
+        <button class="sub ${sp==='movies'?'active':''}" onclick="go('report-detail','movies')">Master: Movies</button>
+        <button class="sub ${sp==='memberships'?'active':''}" onclick="go('report-detail','memberships')">Memberships</button>
+        <button class="sub ${sp==='active-issues'?'active':''}" onclick="go('report-detail','active-issues')">Active Issues</button>
+        <button class="sub ${sp==='overdue'?'active':''}" onclick="go('report-detail','overdue')">Overdue Returns</button>
+        <button class="sub ${sp==='requests'?'active':''}" onclick="go('report-detail','requests')">Issue Requests</button>`:''}
+    </div>
+    <div class="main">${content}</div>
+  </div></div>`;
+}
+
+// ===================== HOME =====================
+function homeHTML(isAdmin){
+  const tiles=[
+    ...(isAdmin?[{id:'maintenance',icon:'&#9881;',label:'Maintenance'}]:[]),
+    {id:'transactions',icon:'&#8646;',label:'Transactions'},
+    {id:'reports',icon:'&#128196;',label:'Reports'}
+  ];
+  const overdue=DB.transactions.filter(t=>t.status==='issued'&&t.returnDate<today()).length;
+  return `<div style="display:flex;flex-direction:column;min-height:100vh">
+  <div class="topbar">
+    <div class="logo"><span style="color:#185FA5">&#9650;</span> LibraryMS</div>
+    <span style="font-size:12px;color:var(--color-text-secondary)">${S.user.name}</span>
+    <span class="tag ${S.user.admin?'ti':'ts'}">${S.user.admin?'Admin':'User'}</span>
+    <button class="topbtn danger" onclick="go('logout')">Log Out</button>
+  </div>
+  <div class="main">
+    <div class="page-title">${isAdmin?'Admin':'User'} Home Page</div>
+    <div style="display:flex;gap:10px;margin-bottom:18px">
+      ${tiles.map(t=>`<div class="home-tile" style="flex:1" onclick="go('${t.id}')"><div class="icon">${t.icon}</div><div class="label">${t.label}</div></div>`).join('')}
+    </div>
+    ${overdue>0?`<div class="inf">&#9888; ${overdue} overdue return(s) pending.</div>`:''}
+    <div class="card">
+      <div style="font-weight:500;font-size:13px;margin-bottom:10px">Product Details — Book / Movie Category Codes</div>
+      <table><thead><tr><th>Code No From</th><th>Code No To</th><th>Category</th></tr></thead><tbody>
+        <tr><td>SC(B/M)000001</td><td>SC(B/M)000004</td><td>Science</td></tr>
+        <tr><td>EC(B/M)000001</td><td>EC(B/M)000004</td><td>Economics</td></tr>
+        <tr><td>FC(B/M)000001</td><td>FC(B/M)000004</td><td>Fiction</td></tr>
+        <tr><td>CH(B/M)000001</td><td>CH(B/M)000004</td><td>Children</td></tr>
+        <tr><td>PD(B/M)000001</td><td>PD(B/M)000004</td><td>Personal Development</td></tr>
+      </tbody></table>
+    </div>
+  </div></div>`;
+}
+
+// ===================== DASHBOARD =====================
+function dashHTML(){
+  return `<div class="dash-grid">
+    <div class="mc"><div class="ml">Total Books/Movies</div><div class="mv">${DB.books.length}</div></div>
+    <div class="mc"><div class="ml">Active Members</div><div class="mv">${DB.members.filter(m=>m.status==='Active').length}</div></div>
+    <div class="mc"><div class="ml">Currently Issued</div><div class="mv">${DB.transactions.filter(t=>t.status==='issued').length}</div></div>
+  </div>`;
+}
+
+// ===================== TRANSACTIONS MENU =====================
+function transHTML(){
+  return `<div class="page-title">Transactions</div>
+  <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="home-tile" onclick="go('book-available')"><div class="icon">&#128269;</div><div class="label">Is book available?</div></div>
+    <div class="home-tile" onclick="go('book-issue')"><div class="icon">&#128218;</div><div class="label">Issue book</div></div>
+    <div class="home-tile" onclick="go('return-book')"><div class="icon">&#8617;</div><div class="label">Return book</div></div>
+    <div class="home-tile" onclick="go('pay-fine')"><div class="icon">&#128181;</div><div class="label">Pay Fine</div></div>
+  </div>`;
+}
+function bindTrans(){}
+
+// ===================== BOOK AVAILABLE =====================
+function baHTML(){
+  return `<div class="page-title">Book Availability</div>
+  <div class="card">
+    <div id="ba-msg"></div>
+    <div class="fr">
+      <div class="fg"><label>Book Name</label>
+        <select id="ba-name"><option value="">-- Select Book --</option>${DB.books.map(b=>`<option value="${b.id}">${b.name}</option>`).join('')}</select>
+      </div>
+      <div class="fg"><label>Author Name</label>
+        <select id="ba-author"><option value="">-- Select Author --</option>${[...new Set(DB.books.map(b=>b.author))].map(a=>`<option value="${a}">${a}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-p" onclick="searchBA()">Search</button><button class="btn btn-s" onclick="clearBA()">Clear</button></div>
+    <div id="ba-results" style="margin-top:16px"></div>
+  </div>`;
+}
+function bindBA(){}
+function clearBA(){ document.getElementById('ba-name').value=''; document.getElementById('ba-author').value=''; document.getElementById('ba-results').innerHTML=''; document.getElementById('ba-msg').innerHTML=''; }
+function searchBA(){
+  const bv=document.getElementById('ba-name').value, av=document.getElementById('ba-author').value;
+  if(!bv&&!av){ document.getElementById('ba-msg').innerHTML='<div class="err">Please select at least one option — Book Name or Author — before searching.</div>'; return; }
+  document.getElementById('ba-msg').innerHTML='';
+  let results=DB.books.filter(b=>{
+    if(b.available<=0) return false;
+    if(bv&&b.id!==parseInt(bv)) return false;
+    if(av&&b.author!==av) return false;
+    return true;
+  });
+  const el=document.getElementById('ba-results');
+  if(!results.length){ el.innerHTML='<div class="inf">No available books match your selection.</div>'; return; }
+  el.innerHTML=`<table><thead><tr><th>Book Name</th><th>Author Name</th><th>Serial Number</th><th>Available</th><th>Select to issue</th></tr></thead><tbody>
+  ${results.map(b=>`<tr><td>${b.name}</td><td>${b.author}</td><td>${b.serialNo}</td><td><span class="tag ts">Y (${b.available}/${b.copies})</span></td><td><input type="radio" name="ba-sel" value="${b.id}" data-name="${b.name}" data-author="${b.author}" data-serial="${b.serialNo}"></td></tr>`).join('')}
+  ${DB.books.filter(b=>b.available<=0&&(bv?b.id===parseInt(bv):true)&&(av?b.author===av:true)).map(b=>`<tr><td>${b.name}</td><td>${b.author}</td><td>${b.serialNo}</td><td><span class="tag td">N</span></td><td>—</td></tr>`).join('')}
+  </tbody></table>
+  <div class="btn-row"><button class="btn btn-p" onclick="proceedIssue()">Issue Selected Book &#8594;</button></div>`;
+}
+function proceedIssue(){
+  const sel=document.querySelector('input[name="ba-sel"]:checked');
+  if(!sel){ document.getElementById('ba-msg').innerHTML='<div class="err">Please select a book using the radio button before proceeding.</div>'; return; }
+  S.selectedBook={id:parseInt(sel.value),name:sel.dataset.name,author:sel.dataset.author,serialNo:sel.dataset.serial};
+  go('book-issue');
+}
+
+// ===================== BOOK ISSUE =====================
+function biHTML(){
+  const td=today(), pre=S.selectedBook||{};
+  return `<div class="page-title">Book Issue</div>
+  <div class="card">
+    <div id="bi-msg"></div>
+    <div class="fr">
+      <div class="fg"><label>Name of Book *</label>
+        <select id="bi-bookid" onchange="biAutoAuthor()">
+          <option value="">-- Select Book --</option>
+          ${DB.books.filter(b=>b.available>0).map(b=>`<option value="${b.id}" ${pre.id===b.id?'selected':''}>${b.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fg"><label>Name of Author (auto-populated)</label><input id="bi-author" type="text" readonly placeholder="Auto-populated after book selection" value="${pre.author||''}"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Member Name *</label><input id="bi-member" type="text" placeholder="Member full name"></div>
+      <div class="fg"><label>Membership ID *</label><input id="bi-memid" type="text" placeholder="Member ID number"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Issue Date * (not before today)</label><input id="bi-issue" type="date" value="${td}" min="${td}" onchange="biAutoReturn()"></div>
+      <div class="fg"><label>Return Date (auto: 15 days, max 15 days)</label><input id="bi-return" type="date" value="${addDays(td,15)}" onchange="validateBIReturn()"></div>
+    </div>
+    <div class="fg"><label>Remarks (non-mandatory)</label><textarea id="bi-remarks" rows="2" placeholder="Optional"></textarea></div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="submitBI()">Issue Book</button>
+      <button class="btn btn-s" onclick="resetBI()">Reset</button>
+      <button class="btn btn-s" onclick="go('transactions')">Cancel</button>
+    </div>
+  </div>`;
+}
+function bindBI(){
+  const pre=S.selectedBook;
+  if(pre&&pre.id){ const sel=document.getElementById('bi-bookid'); if(sel) sel.value=pre.id; biAutoAuthor(); }
+}
+function biAutoAuthor(){
+  const id=parseInt(document.getElementById('bi-bookid').value);
+  const b=DB.books.find(x=>x.id===id);
+  document.getElementById('bi-author').value=b?b.author:'';
+}
+function biAutoReturn(){
+  const iss=document.getElementById('bi-issue').value;
+  if(iss) document.getElementById('bi-return').value=addDays(iss,15);
+}
+function validateBIReturn(){
+  const iss=document.getElementById('bi-issue').value, ret=document.getElementById('bi-return').value;
+  if(!iss||!ret) return;
+  const max=addDays(iss,15);
+  if(ret>max){ document.getElementById('bi-return').value=max; document.getElementById('bi-msg').innerHTML='<div class="inf">Return date capped at 15 days from issue date.</div>'; }
+  else document.getElementById('bi-msg').innerHTML='';
+}
+function resetBI(){ S.selectedBook=null; document.getElementById('bi-bookid').value=''; document.getElementById('bi-author').value=''; ['bi-member','bi-memid','bi-remarks'].forEach(id=>{document.getElementById(id).value='';}); const td=today(); document.getElementById('bi-issue').value=td; document.getElementById('bi-return').value=addDays(td,15); document.getElementById('bi-msg').innerHTML=''; }
+function submitBI(){
+  const bid=document.getElementById('bi-bookid').value;
+  const author=document.getElementById('bi-author').value.trim();
+  const member=document.getElementById('bi-member').value.trim();
+  const memid=document.getElementById('bi-memid').value.trim();
+  const iss=document.getElementById('bi-issue').value, ret=document.getElementById('bi-return').value;
+  if(!bid||!author||!member||!memid||!iss||!ret){ document.getElementById('bi-msg').innerHTML='<div class="err">Please fill all required fields. Name of Book is required. All mandatory fields must be completed.</div>'; return; }
+  if(iss<today()){ document.getElementById('bi-msg').innerHTML='<div class="err">Issue date cannot be earlier than today.</div>'; return; }
+  if(ret>addDays(iss,15)){ document.getElementById('bi-msg').innerHTML='<div class="err">Return date cannot exceed 15 days from issue date.</div>'; return; }
+  const book=DB.books.find(b=>b.id===parseInt(bid));
+  if(!book||book.available<=0){ document.getElementById('bi-msg').innerHTML='<div class="err">No copies available for this book.</div>'; return; }
+  book.available--;
+  DB.transactions.push({id:DB.nextTId++,bookId:book.id,bookName:book.name,author:book.author,serialNo:book.serialNo,memberId:parseInt(memid)||0,memberName:member,issueDate:iss,returnDate:ret,returnedDate:null,fine:0,finePaid:false,status:'issued'});
+  S.selectedBook=null;
+  S.subpage='Book issued successfully to '+member+'. Return by '+fmt(ret)+'.';
+  go('confirm');
+}
+
+// ===================== RETURN BOOK =====================
+function rbHTML(){
+  return `<div class="page-title">Return Book</div>
+  <div class="card">
+    <div id="rb-msg"></div>
+    <div class="fr">
+      <div class="fg"><label>Name of Book *</label>
+        <select id="rb-booksel" onchange="rbLoadBook()">
+          <option value="">-- Select Book --</option>
+          ${[...new Set(DB.transactions.filter(t=>t.status==='issued').map(t=>t.bookId))].map(bid=>{ const t=DB.transactions.find(x=>x.bookId===bid&&x.status==='issued'); return `<option value="${bid}">${t?t.bookName:''}</option>`; }).join('')}
+        </select>
+      </div>
+      <div class="fg"><label>Author Name (auto-populated)</label><input id="rb-author" type="text" readonly></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Serial No. * (mandatory)</label>
+        <select id="rb-serial" onchange="rbLoadSerial()"><option value="">-- Select Serial No. --</option></select>
+      </div>
+      <div class="fg"><label>Member Name</label><input id="rb-member" type="text" readonly></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Issue Date (auto-populated)</label><input id="rb-issue" type="text" readonly></div>
+      <div class="fg"><label>Return Date (editable)</label><input id="rb-return" type="date"></div>
+    </div>
+    <input id="rb-txid" type="hidden">
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="submitRB()">Confirm Return</button>
+      <button class="btn btn-s" onclick="go('transactions')">Cancel</button>
+    </div>
+  </div>`;
+}
+function bindRB(){}
+function rbLoadBook(){
+  const bid=parseInt(document.getElementById('rb-booksel').value);
+  const txns=DB.transactions.filter(t=>t.bookId===bid&&t.status==='issued');
+  const sel=document.getElementById('rb-serial');
+  sel.innerHTML='<option value="">-- Select Serial No. --</option>'+txns.map(t=>`<option value="${t.id}">${t.serialNo} (${t.memberName})</option>`).join('');
+  document.getElementById('rb-author').value=txns.length?txns[0].author:'';
+  ['rb-member','rb-issue','rb-return'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('rb-txid').value='';
+}
+function rbLoadSerial(){
+  const txid=parseInt(document.getElementById('rb-serial').value);
+  const tx=DB.transactions.find(t=>t.id===txid);
+  if(!tx) return;
+  document.getElementById('rb-author').value=tx.author;
+  document.getElementById('rb-member').value=tx.memberName;
+  document.getElementById('rb-issue').value=fmt(tx.issueDate);
+  document.getElementById('rb-return').value=tx.returnDate;
+  document.getElementById('rb-txid').value=tx.id;
+}
+function submitRB(){
+  const txid=parseInt(document.getElementById('rb-txid').value);
+  const serial=document.getElementById('rb-serial').value;
+  const retDate=document.getElementById('rb-return').value;
+  if(!txid||!serial){ document.getElementById('rb-msg').innerHTML='<div class="err">Please select Book Name and Serial Number. All mandatory fields are required.</div>'; return; }
+  if(!retDate){ document.getElementById('rb-msg').innerHTML='<div class="err">Return date is required.</div>'; return; }
+  const tx=DB.transactions.find(t=>t.id===txid);
+  if(!tx){ document.getElementById('rb-msg').innerHTML='<div class="err">Transaction not found.</div>'; return; }
+  S.pendingReturn={txid,retDate,fine:calcFine(tx.returnDate,retDate),bookId:tx.bookId};
+  go('pay-fine');
+}
+
+// ===================== PAY FINE =====================
+function pfHTML(){
+  if(!S.pendingReturn){ 
+    return `<div class="page-title">Pay Fine</div><div class="card"><div class="inf">No pending return. Please use Return Book to initiate a return.</div><div class="btn-row"><button class="btn btn-s" onclick="go('return-book')">Go to Return Book</button></div></div>`;
+  }
+  const pr=S.pendingReturn, tx=DB.transactions.find(t=>t.id===pr.txid);
+  if(!tx) return '<div class="err">Transaction not found.</div>';
+  const fine=pr.fine;
+  return `<div class="page-title">Pay Fine</div>
+  <div class="card">
+    <div id="pf-msg"></div>
+    <div class="fr">
+      <div class="fg"><label>Name of Book</label><input type="text" value="${tx.bookName}" readonly></div>
+      <div class="fg"><label>Author</label><input type="text" value="${tx.author}" readonly></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Serial No.</label><input type="text" value="${tx.serialNo}" readonly></div>
+      <div class="fg"><label>Member</label><input type="text" value="${tx.memberName}" readonly></div>
+    </div>
+    <div class="fr3">
+      <div class="fg"><label>Issue Date</label><input type="text" value="${fmt(tx.issueDate)}" readonly></div>
+      <div class="fg"><label>Return Date (scheduled)</label><input type="text" value="${fmt(tx.returnDate)}" readonly></div>
+      <div class="fg"><label>Actual Return Date</label><input type="text" value="${fmt(pr.retDate)}" readonly></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Fine Calculated (&#x20B9;5/day overdue)</label>
+        <input type="text" value="&#x20B9;${fine}" readonly style="font-weight:500;color:${fine>0?'#a32d2d':'#3b6d11'}">
+      </div>
+      <div class="fg"><label>&nbsp;</label>
+        ${fine>0
+          ?`<div class="cg" style="height:35px"><input type="checkbox" id="pf-paid"><label for="pf-paid">Fine Paid (&#x20B9;${fine})</label></div>`
+          :`<div style="height:35px;display:flex;align-items:center;font-size:12px;color:#3b6d11">&#10003; No fine applicable</div>`}
+      </div>
+    </div>
+    <div class="fg"><label>Remarks (non-mandatory)</label><textarea id="pf-remarks" rows="2" placeholder="Optional"></textarea></div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="confirmReturn(${fine})">Confirm Return</button>
+      <button class="btn btn-s" onclick="cancelReturn()">Cancel</button>
+    </div>
+  </div>`;
+}
+function bindPF(){}
+function cancelReturn(){ S.pendingReturn=null; go('transactions'); }
+function confirmReturn(fine){
+  if(fine>0){
+    const paid=document.getElementById('pf-paid')?.checked;
+    if(!paid){ document.getElementById('pf-msg').innerHTML='<div class="err">Fine of &#x20B9;'+fine+' is pending. Please check "Fine Paid" before confirming. The book cannot be returned until the fine is paid.</div>'; return; }
+  }
+  const pr=S.pendingReturn, tx=DB.transactions.find(t=>t.id===pr.txid);
+  if(tx){ tx.returnedDate=pr.retDate; tx.fine=fine; tx.finePaid=fine===0||true; tx.status='returned'; const b=DB.books.find(x=>x.id===pr.bookId); if(b) b.available++; }
+  S.pendingReturn=null;
+  S.subpage='Book returned successfully. Transaction completed.';
+  go('confirm');
+}
+
+// ===================== REPORTS =====================
+function reportsHTML(){
+  const items=['Master List of Books','Master List of Movies','Master List of Memberships','Active Issues','Overdue returns','Pending Issue Requests'];
+  const keys=['books','movies','memberships','active-issues','overdue','requests'];
+  return `<div class="page-title">Reports</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    ${items.map((label,i)=>`<div class="home-tile" onclick="go('report-detail','${keys[i]}')" style="text-align:left;padding:14px 16px">
+      <div style="font-weight:500;font-size:13px">${label}</div>
+    </div>`).join('')}
+  </div>`;
+}
+function reportDetailHTML(key){
+  if(key==='books'){
+    return `<div class="page-title">Master List of Books</div><div class="card"><table><thead><tr><th>Serial No</th><th>Name of Book</th><th>Author Name</th><th>Category</th><th>Status</th><th>Cost (&#x20B9;)</th><th>Procurement Date</th></tr></thead><tbody>
+    ${DB.books.filter(b=>b.type==='book').map(b=>`<tr><td>${b.serialNo}</td><td>${b.name}</td><td>${b.author}</td><td>${b.category}</td><td><span class="tag ${b.available>0?'ts':'td'}">${b.available>0?'Available':'Unavailable'}</span></td><td>${b.cost}</td><td>${fmt(b.procDate)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  }
+  if(key==='movies'){
+    return `<div class="page-title">Master List of Movies</div><div class="card"><table><thead><tr><th>Serial No</th><th>Name of Movie</th><th>Director</th><th>Category</th><th>Status</th><th>Cost (&#x20B9;)</th><th>Procurement Date</th></tr></thead><tbody>
+    ${DB.books.filter(b=>b.type==='movie').map(b=>`<tr><td>${b.serialNo}</td><td>${b.name}</td><td>${b.author}</td><td>${b.category}</td><td><span class="tag ${b.available>0?'ts':'td'}">${b.available>0?'Available':'Unavailable'}</span></td><td>${b.cost}</td><td>${fmt(b.procDate)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  }
+  if(key==='memberships'){
+    return `<div class="page-title">Master List of Memberships</div><div class="card"><table><thead><tr><th>ID</th><th>Name</th><th>Contact No.</th><th>Address</th><th>Aadhar</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Fine Pending</th></tr></thead><tbody>
+    ${DB.members.map(m=>`<tr><td>M${m.id}</td><td>${m.contactName}</td><td>${m.contactNo}</td><td>${m.contactAddress}</td><td>${m.aadhar}</td><td>${fmt(m.startDate)}</td><td>${fmt(m.endDate)}</td><td><span class="tag ${m.status==='Active'?'ts':'td'}">${m.status}</span></td><td>&#x20B9;${m.finePending}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  }
+  if(key==='active-issues'){
+    const issued=DB.transactions.filter(t=>t.status==='issued');
+    return `<div class="page-title">Active Issues</div><div class="card"><table><thead><tr><th>Serial No</th><th>Name of Book/Movie</th><th>Membership ID</th><th>Date of Issue</th><th>Date of Return</th></tr></thead><tbody>
+    ${issued.length?issued.map(t=>`<tr><td>${t.serialNo}</td><td>${t.bookName}</td><td>M${t.memberId}</td><td>${fmt(t.issueDate)}</td><td>${fmt(t.returnDate)}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--color-text-secondary)">No active issues.</td></tr>'}
+    </tbody></table></div>`;
+  }
+  if(key==='overdue'){
+    const od=DB.transactions.filter(t=>t.status==='issued'&&t.returnDate<today());
+    return `<div class="page-title">Overdue Returns</div><div class="card"><table><thead><tr><th>Serial No</th><th>Name of Book</th><th>Membership ID</th><th>Date of Issue</th><th>Date of Return</th><th>Fine Calculation</th></tr></thead><tbody>
+    ${od.length?od.map(t=>`<tr><td>${t.serialNo}</td><td>${t.bookName}</td><td>M${t.memberId}</td><td>${fmt(t.issueDate)}</td><td>${fmt(t.returnDate)}</td><td style="color:#a32d2d;font-weight:500">&#x20B9;${calcFine(t.returnDate,today())} (${diffDays(t.returnDate,today())} days)</td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--color-text-secondary)">No overdue returns.</td></tr>'}
+    </tbody></table></div>`;
+  }
+  if(key==='requests'){
+    const returned=DB.transactions.filter(t=>t.status==='returned');
+    return `<div class="page-title">Issue Requests</div><div class="card"><table><thead><tr><th>Membership ID</th><th>Name of Book/Movie</th><th>Requested Date</th><th>Request Fulfilled Date</th></tr></thead><tbody>
+    ${returned.length?returned.map(t=>`<tr><td>M${t.memberId}</td><td>${t.bookName}</td><td>${fmt(t.issueDate)}</td><td>${fmt(t.returnedDate)}</td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--color-text-secondary)">No records found.</td></tr>'}
+    </tbody></table></div>`;
+  }
+  return '<div class="page-title">Report</div>';
+}
+
+// ===================== MAINTENANCE MENU =====================
+function mainHTML(){
+  return `<div class="page-title">Maintenance</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div><div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px">Membership</div>
+      <div style="display:flex;gap:8px"><div class="home-tile" style="flex:1" onclick="go('add-membership')"><div class="label">Add Membership</div></div><div class="home-tile" style="flex:1" onclick="go('update-membership')"><div class="label">Update Membership</div></div></div>
+    </div>
+    <div><div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px">Books / Movies</div>
+      <div style="display:flex;gap:8px"><div class="home-tile" style="flex:1" onclick="go('add-book')"><div class="label">Add Book/Movie</div></div><div class="home-tile" style="flex:1" onclick="go('update-book')"><div class="label">Update Book/Movie</div></div></div>
+    </div>
+    <div><div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px">User Management</div>
+      <div class="home-tile" onclick="go('user-mgmt')"><div class="label">User Management</div></div>
+    </div>
+  </div>`;
+}
+
+// ===================== ADD MEMBERSHIP =====================
+function addMemHTML(){
+  return `<div class="page-title">Add Membership</div>
+  <div class="card">
+    <div id="am-msg"></div>
+    <div class="fr">
+      <div class="fg"><label>First Name *</label><input id="am-fn" type="text" placeholder="First Name"></div>
+      <div class="fg"><label>Last Name *</label><input id="am-ln" type="text" placeholder="Last Name"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Contact Name *</label><input id="am-cn" type="text" placeholder="Contact Name"></div>
+      <div class="fg"><label>Contact Number *</label><input id="am-phone" type="text" placeholder="Mobile Number"></div>
+    </div>
+    <div class="fg"><label>Contact Address *</label><input id="am-addr" type="text" placeholder="Full Address"></div>
+    <div class="fg"><label>Aadhar Card No. *</label><input id="am-aadhar" type="text" placeholder="XXXX-XXXX-XXXX"></div>
+    <div class="fr">
+      <div class="fg"><label>Start Date *</label><input id="am-start" type="date" value="${today()}"></div>
+      <div class="fg"><label>End Date (auto-calculated)</label><input id="am-end" type="text" readonly placeholder="Auto-calculated from plan"></div>
+    </div>
+    <div class="fg"><label>Membership Plan *</label>
+      <div class="rg">
+        <label><input type="radio" name="am-plan" value="6months" checked onchange="amCalcEnd()"> 6 Months</label>
+        <label><input type="radio" name="am-plan" value="1year" onchange="amCalcEnd()"> 1 Year</label>
+        <label><input type="radio" name="am-plan" value="2years" onchange="amCalcEnd()"> 2 Years</label>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-p" onclick="submitAddMem()">Add Membership</button><button class="btn btn-s" onclick="resetAddMem()">Reset</button></div>
+  </div>`;
+}
+function bindAddMem(){ amCalcEnd(); document.getElementById('am-start').addEventListener('change', amCalcEnd); }
+function amCalcEnd(){
+  const start=document.getElementById('am-start').value; if(!start) return;
+  const plan=document.querySelector('input[name="am-plan"]:checked')?.value||'6months';
+  const m=plan==='6months'?6:plan==='1year'?12:24;
+  const d=new Date(start); d.setMonth(d.getMonth()+m);
+  document.getElementById('am-end').value=fmt(d.toISOString().split('T')[0]);
+}
+function resetAddMem(){ ['am-fn','am-ln','am-cn','am-phone','am-addr','am-aadhar'].forEach(id=>{document.getElementById(id).value='';}); document.getElementById('am-msg').innerHTML=''; document.querySelector('input[name="am-plan"][value="6months"]').checked=true; amCalcEnd(); }
+function submitAddMem(){
+  const fn=document.getElementById('am-fn').value.trim(),ln=document.getElementById('am-ln').value.trim(),cn=document.getElementById('am-cn').value.trim(),phone=document.getElementById('am-phone').value.trim(),addr=document.getElementById('am-addr').value.trim(),aadhar=document.getElementById('am-aadhar').value.trim(),start=document.getElementById('am-start').value;
+  if(!fn||!ln||!cn||!phone||!addr||!aadhar||!start){ document.getElementById('am-msg').innerHTML='<div class="err">All fields are mandatory. Please complete the form before submitting.</div>'; return; }
+  const plan=document.querySelector('input[name="am-plan"]:checked').value;
+  const m=plan==='6months'?6:plan==='1year'?12:24;
+  const endD=new Date(start); endD.setMonth(endD.getMonth()+m);
+  const endDate=endD.toISOString().split('T')[0];
+  DB.members.push({id:DB.nextMId++,firstName:fn,lastName:ln,contactName:cn,contactAddress:addr,aadhar,contactNo:phone,plan,startDate:start,endDate,status:'Active',finePending:0});
+  document.getElementById('am-msg').innerHTML='<div class="suc">Membership added successfully. Member ID: M'+(DB.nextMId-1)+'</div>';
+  resetAddMem();
+}
+
+// ===================== UPDATE MEMBERSHIP =====================
+function updMemHTML(){
+  return `<div class="page-title">Update Membership</div>
+  <div class="card">
+    <div id="um-msg"></div>
+    <div class="fg"><label>Membership Number * (required to load details)</label>
+      <div style="display:flex;gap:8px"><input id="um-id" type="text" placeholder="e.g. 1, 2, 3" style="max-width:200px"><button class="btn btn-s" onclick="loadMem()">Load</button></div>
+    </div>
+    <div id="um-form" style="display:none">
+    <hr style="border:none;border-top:0.5px solid var(--color-border-tertiary);margin:12px 0">
+    <div class="fr">
+      <div class="fg"><label>Start Date</label><input id="um-start" type="text" readonly></div>
+      <div class="fg"><label>End Date</label><input id="um-end" type="text" readonly></div>
+    </div>
+    <div class="fg"><label>Membership Extension</label>
+      <div class="rg">
+        <label><input type="radio" name="um-ext" value="6" checked> Extend 6 Months</label>
+        <label><input type="radio" name="um-ext" value="12"> Extend 1 Year</label>
+        <label><input type="radio" name="um-ext" value="24"> Extend 2 Years</label>
+        <label><input type="radio" name="um-ext" value="cancel"> Cancel Membership</label>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-p" onclick="submitUpdMem()">Confirm</button></div>
+    </div>
+  </div>`;
+}
+function bindUpdMem(){}
+function loadMem(){
+  const id=parseInt(document.getElementById('um-id').value);
+  const m=DB.members.find(x=>x.id===id);
+  if(!m){ document.getElementById('um-msg').innerHTML='<div class="err">No member found with Membership Number '+id+'. Please enter a valid number.</div>'; document.getElementById('um-form').style.display='none'; return; }
+  document.getElementById('um-msg').innerHTML='<div class="inf">Loaded: '+m.contactName+' — Status: '+m.status+'</div>';
+  document.getElementById('um-start').value=fmt(m.startDate);
+  document.getElementById('um-end').value=fmt(m.endDate)+' ('+m.status+')';
+  document.getElementById('um-form').style.display='block';
+}
+function submitUpdMem(){
+  const id=parseInt(document.getElementById('um-id').value);
+  const m=DB.members.find(x=>x.id===id); if(!m) return;
+  const ext=document.querySelector('input[name="um-ext"]:checked').value;
+  if(ext==='cancel'){ m.status='Inactive'; document.getElementById('um-msg').innerHTML='<div class="suc">Membership cancelled for '+m.contactName+'.</div>'; document.getElementById('um-form').style.display='none'; return; }
+  const months=parseInt(ext);
+  const base=m.endDate>today()?m.endDate:today();
+  const nd=new Date(base); nd.setMonth(nd.getMonth()+months);
+  m.endDate=nd.toISOString().split('T')[0]; m.status='Active';
+  document.getElementById('um-msg').innerHTML='<div class="suc">Membership extended. New end date: '+fmt(m.endDate)+'</div>';
+  document.getElementById('um-end').value=fmt(m.endDate)+' (Active)';
+}
+
+// ===================== ADD BOOK =====================
+function addBookHTML(){
+  return `<div class="page-title">Add Book / Movie</div>
+  <div class="card">
+    <div id="ab-msg"></div>
+    <div class="fg"><label>Type *</label>
+      <div class="rg"><label><input type="radio" name="ab-type" value="book" checked> Book</label><label><input type="radio" name="ab-type" value="movie"> Movie / DVD</label></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Book / Movie Name *</label><input id="ab-name" type="text" placeholder="Enter name"></div>
+      <div class="fg"><label>Author / Director *</label><input id="ab-author" type="text" placeholder="Author or Director"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Category *</label>
+        <select id="ab-cat"><option value="">-- Select --</option><option>Science</option><option>Economics</option><option>Fiction</option><option>Children</option><option>Personal Development</option></select>
+      </div>
+      <div class="fg"><label>Serial No. *</label><input id="ab-serial" type="text" placeholder="e.g. SC(B)000003"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Date of Procurement *</label><input id="ab-date" type="date"></div>
+      <div class="fg"><label>Quantity / Copies *</label><input id="ab-qty" type="number" value="1" min="1"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Cost (&#x20B9;) *</label><input id="ab-cost" type="number" placeholder="Cost per unit" min="0"></div>
+      <div class="fg"></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-p" onclick="submitAddBook()">Add Book / Movie</button><button class="btn btn-s" onclick="resetAddBook()">Reset</button></div>
+  </div>`;
+}
+function resetAddBook(){ ['ab-name','ab-author','ab-serial','ab-cost'].forEach(id=>{document.getElementById(id).value='';}); document.getElementById('ab-cat').value=''; document.getElementById('ab-qty').value=1; document.getElementById('ab-msg').innerHTML=''; }
+function submitAddBook(){
+  const name=document.getElementById('ab-name').value.trim(),author=document.getElementById('ab-author').value.trim(),cat=document.getElementById('ab-cat').value,serial=document.getElementById('ab-serial').value.trim(),date=document.getElementById('ab-date').value,qty=document.getElementById('ab-qty').value,cost=document.getElementById('ab-cost').value;
+  if(!name||!author||!cat||!serial||!date||!qty||!cost){ document.getElementById('ab-msg').innerHTML='<div class="err">All fields are mandatory. Please enter all details before submitting.</div>'; return; }
+  const type=document.querySelector('input[name="ab-type"]:checked').value;
+  const copies=parseInt(qty)||1;
+  DB.books.push({id:DB.nextBId++,type,name,author,category:cat,serialNo:serial,status:'Available',cost:parseInt(cost),procDate:date,copies,available:copies});
+  document.getElementById('ab-msg').innerHTML='<div class="suc">'+( type==='book'?'Book':'Movie')+' added successfully.</div>';
+  resetAddBook();
+}
+
+// ===================== UPDATE BOOK =====================
+function updBookHTML(){
+  return `<div class="page-title">Update Book / Movie</div>
+  <div class="card">
+    <div id="ub-msg"></div>
+    <div class="fg"><label>Type</label>
+      <div class="rg"><label><input type="radio" name="ub-type" value="book" checked> Book</label><label><input type="radio" name="ub-type" value="movie"> Movie / DVD</label></div>
+    </div>
+    <div class="fg"><label>Book / Movie Name *</label>
+      <div style="display:flex;gap:8px">
+        <select id="ub-sel" style="flex:1"><option value="">-- Select --</option>${DB.books.map(b=>`<option value="${b.id}">${b.name}</option>`).join('')}</select>
+        <button class="btn btn-s" onclick="loadBook()">Load</button>
+      </div>
+    </div>
+    <div id="ub-form" style="display:none">
+    <div class="fr">
+      <div class="fg"><label>Serial No. *</label><input id="ub-serial" type="text"></div>
+      <div class="fg"><label>Status *</label><select id="ub-status"><option value="Available">Available</option><option value="Unavailable">Unavailable</option><option value="Lost">Lost</option><option value="Damaged">Damaged</option></select></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Procurement Date *</label><input id="ub-date" type="date"></div>
+      <div class="fg"><label>Author / Director *</label><input id="ub-author" type="text"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Copies *</label><input id="ub-copies" type="number" min="1"></div>
+      <div class="fg"><label>Cost (&#x20B9;) *</label><input id="ub-cost" type="number" min="0"></div>
+    </div>
+    <input id="ub-id" type="hidden">
+    <div class="btn-row"><button class="btn btn-p" onclick="submitUpdBook()">Update</button></div>
+    </div>
+  </div>`;
+}
+function bindUpdBook(){ document.getElementById('ub-sel').addEventListener('change', loadBook); }
+function loadBook(){
+  const id=parseInt(document.getElementById('ub-sel').value); const b=DB.books.find(x=>x.id===id);
+  if(!b){ document.getElementById('ub-form').style.display='none'; return; }
+  document.getElementById('ub-id').value=b.id;
+  document.getElementById('ub-serial').value=b.serialNo;
+  document.getElementById('ub-status').value=b.status;
+  document.getElementById('ub-date').value=b.procDate;
+  document.getElementById('ub-author').value=b.author;
+  document.getElementById('ub-copies').value=b.copies;
+  document.getElementById('ub-cost').value=b.cost;
+  document.querySelector(`input[name="ub-type"][value="${b.type}"]`).checked=true;
+  document.getElementById('ub-form').style.display='block';
+  document.getElementById('ub-msg').innerHTML='';
+}
+function submitUpdBook(){
+  const serial=document.getElementById('ub-serial').value.trim(),status=document.getElementById('ub-status').value,date=document.getElementById('ub-date').value,author=document.getElementById('ub-author').value.trim(),copies=document.getElementById('ub-copies').value,cost=document.getElementById('ub-cost').value;
+  if(!serial||!status||!date||!author||!copies||!cost){ document.getElementById('ub-msg').innerHTML='<div class="err">All fields are mandatory. Please enter all details before submitting.</div>'; return; }
+  const id=parseInt(document.getElementById('ub-id').value), b=DB.books.find(x=>x.id===id);
+  if(b){ b.type=document.querySelector('input[name="ub-type"]:checked').value; b.serialNo=serial; b.status=status; b.procDate=date; b.author=author; b.copies=parseInt(copies); b.cost=parseInt(cost); }
+  document.getElementById('ub-msg').innerHTML='<div class="suc">Book / Movie updated successfully.</div>';
+}
+
+// ===================== USER MANAGEMENT =====================
+function userMgmtHTML(){
+  return `<div class="page-title">User Management</div>
+  <div class="card">
+    <div id="um2-msg"></div>
+    <div class="fg"><label>Action</label>
+      <div class="rg">
+        <label><input type="radio" name="um2-action" value="new" checked onclick="umToggle('new')"> New User</label>
+        <label><input type="radio" name="um2-action" value="existing" onclick="umToggle('existing')"> Existing User</label>
+      </div>
+    </div>
+    <div id="um2-new">
+      <div class="fg"><label>Name * (mandatory)</label><input id="um2-name" type="text" placeholder="Full Name"></div>
+      <div class="fr">
+        <div class="fg"><label>Username *</label><input id="um2-uname" type="text" placeholder="Username"></div>
+        <div class="fg"><label>Password *</label><input id="um2-pw" type="password" placeholder="Password"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Status</label><div class="cg" style="height:34px"><input type="checkbox" id="um2-active" checked><label for="um2-active">Active (unchecked = inactive)</label></div></div>
+        <div class="fg"><label>Admin</label><div class="cg" style="height:34px"><input type="checkbox" id="um2-admin"><label for="um2-admin">Admin (unchecked = regular user)</label></div></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-p" onclick="submitNewUser()">Create User</button></div>
+    </div>
+    <div id="um2-existing" style="display:none">
+      <div class="fg"><label>Username to Edit</label>
+        <div style="display:flex;gap:8px"><input id="um2-search" type="text" placeholder="Enter username" style="max-width:220px"><button class="btn btn-s" onclick="loadExistingUser()">Load</button></div>
+      </div>
+      <div id="um2-eform" style="display:none">
+        <div class="fg"><label>Name * (mandatory)</label><input id="um2-ename" type="text"></div>
+        <div class="fr">
+          <div class="fg"><label>Status</label><div class="cg" style="height:34px"><input type="checkbox" id="um2-eactive"><label for="um2-eactive">Active</label></div></div>
+          <div class="fg"><label>Admin</label><div class="cg" style="height:34px"><input type="checkbox" id="um2-eadmin"><label for="um2-eadmin">Admin</label></div></div>
+        </div>
+        <input id="um2-eid" type="hidden">
+        <div class="btn-row"><button class="btn btn-p" onclick="submitUpdUser()">Update</button><button class="btn btn-d" onclick="deleteUser()">Delete User</button></div>
+      </div>
+    </div>
+    <hr style="border:none;border-top:0.5px solid var(--color-border-tertiary);margin:14px 0">
+    <div style="font-size:12px;font-weight:500;margin-bottom:8px">All Users</div>
+    <table><thead><tr><th>Name</th><th>Username</th><th>Active</th><th>Admin</th></tr></thead><tbody id="um2-table">
+    ${DB.users.map(u=>`<tr><td>${u.name}</td><td>${u.username}</td><td><span class="tag ${u.active?'ts':'td'}">${u.active?'Yes':'No'}</span></td><td><span class="tag ${u.admin?'ti':'tw'}">${u.admin?'Yes':'No'}</span></td></tr>`).join('')}
+    </tbody></table>
+  </div>`;
+}
+function bindUM(){}
+function umToggle(type){ document.getElementById('um2-new').style.display=type==='new'?'block':'none'; document.getElementById('um2-existing').style.display=type==='existing'?'block':'none'; }
+function refreshUMTable(){ const t=document.getElementById('um2-table'); if(t) t.innerHTML=DB.users.map(u=>`<tr><td>${u.name}</td><td>${u.username}</td><td><span class="tag ${u.active?'ts':'td'}">${u.active?'Yes':'No'}</span></td><td><span class="tag ${u.admin?'ti':'tw'}">${u.admin?'Yes':'No'}</span></td></tr>`).join(''); }
+function submitNewUser(){
+  const name=document.getElementById('um2-name').value.trim(),uname=document.getElementById('um2-uname').value.trim(),pw=document.getElementById('um2-pw').value,active=document.getElementById('um2-active').checked,admin=document.getElementById('um2-admin').checked;
+  if(!name){ document.getElementById('um2-msg').innerHTML='<div class="err">Name is mandatory.</div>'; return; }
+  if(!uname||!pw){ document.getElementById('um2-msg').innerHTML='<div class="err">Username and password are required.</div>'; return; }
+  if(DB.users.find(u=>u.username===uname)){ document.getElementById('um2-msg').innerHTML='<div class="err">Username already exists.</div>'; return; }
+  DB.users.push({id:DB.users.length+1,name,username:uname,password:pw,active,admin});
+  document.getElementById('um2-msg').innerHTML='<div class="suc">User created successfully.</div>';
+  ['um2-name','um2-uname','um2-pw'].forEach(id=>{document.getElementById(id).value='';}); refreshUMTable();
+}
+function loadExistingUser(){
+  const uname=document.getElementById('um2-search').value.trim(), u=DB.users.find(x=>x.username===uname);
+  if(!u){ document.getElementById('um2-msg').innerHTML='<div class="err">User not found.</div>'; document.getElementById('um2-eform').style.display='none'; return; }
+  document.getElementById('um2-eid').value=u.id; document.getElementById('um2-ename').value=u.name;
+  document.getElementById('um2-eactive').checked=u.active; document.getElementById('um2-eadmin').checked=u.admin;
+  document.getElementById('um2-eform').style.display='block'; document.getElementById('um2-msg').innerHTML='';
+}
+function submitUpdUser(){
+  const id=parseInt(document.getElementById('um2-eid').value), name=document.getElementById('um2-ename').value.trim();
+  if(!name){ document.getElementById('um2-msg').innerHTML='<div class="err">Name is mandatory.</div>'; return; }
+  const u=DB.users.find(x=>x.id===id);
+  if(u){ u.name=name; u.active=document.getElementById('um2-eactive').checked; u.admin=document.getElementById('um2-eadmin').checked; }
+  document.getElementById('um2-msg').innerHTML='<div class="suc">User updated.</div>'; refreshUMTable();
+}
+function deleteUser(){
+  const id=parseInt(document.getElementById('um2-eid').value);
+  if(id===S.user.id){ document.getElementById('um2-msg').innerHTML='<div class="err">You cannot delete your own account.</div>'; return; }
+  const idx=DB.users.findIndex(x=>x.id===id); if(idx>-1) DB.users.splice(idx,1);
+  document.getElementById('um2-msg').innerHTML='<div class="suc">User deleted.</div>'; document.getElementById('um2-eform').style.display='none'; refreshUMTable();
+}
+
+// ===================== CONFIRM / CANCEL =====================
+function confirmHTML(msg){
+  return `<div class="page-title">Confirmation</div>
+  <div class="card" style="text-align:center;padding:32px">
+    <div style="font-size:28px;margin-bottom:12px;color:#3b6d11">&#10003;</div>
+    <div style="font-size:14px;margin-bottom:20px">${msg||'Transaction completed successfully.'}</div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn btn-p" onclick="go('home')">Home</button>
+      <button class="btn btn-s" onclick="go('transactions')">Transactions</button>
+    </div>
+  </div>`;
+}
+
+render();
+</script>
+</body>
+</html>
